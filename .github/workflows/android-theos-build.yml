@@ -1,0 +1,76 @@
+name: Build Android Weather APK (Linux VM + Theos)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  THEOS: ${{ github.workspace }}/.theos-env
+  ANDROID_COMPILE_SDK: "34"
+  ANDROID_BUILD_TOOLS: "34.0.0"
+
+jobs:
+  build-android-theos:
+    name: Linux VM · Theos + Android APK Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Tải mã nguồn từ GitHub
+        uses: actions/checkout@v4
+
+      - name: 2. Cài đặt gói phụ thuộc Linux cho Theos
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential curl git make perl fakeroot rsync unzip zip python3 ca-certificates
+
+      - name: 3. Thiết lập môi trường Theos trên Linux VM
+        run: |
+          if [ ! -d "$THEOS" ]; then
+            git clone --depth=1 --recursive https://github.com/theos/theos.git "$THEOS"
+          fi
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+          echo "THEOS_PLATFORM_NAME=linux" >> "$GITHUB_ENV"
+          ls -la "$THEOS"
+
+      - name: 4. Cài đặt OpenJDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 5. Thiết lập Android SDK (API 34)
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-34 build-tools;34.0.0 platform-tools"
+
+      - name: 6. Thiết lập Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: 7. Kiểm tra cấu trúc Theos Makefile & biên dịch APK
+        working-directory: android
+        run: |
+          chmod +x ../scripts/verify-theos.sh || true
+          make check-theos
+          make package
+
+      - name: 8. Kiểm tra tệp APK đầu ra
+        run: |
+          ls -lh android/app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p artifacts
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/ThoiTietViet-debug.apk
+
+      - name: 9. Xuất Artifact APK để tải về
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThoiTietViet-android-apk
+          path: artifacts/ThoiTietViet-debug.apk
+          retention-days: 30

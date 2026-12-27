@@ -1,0 +1,6 @@
+{
+  "name": "Thời Tiết Việt",
+  "description": "Ứng dụng dự báo thời tiết trực tiếp kèm mã nguồn Android Kotlin và workflow GitHub Actions trên máy ảo Linux với Theos.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
