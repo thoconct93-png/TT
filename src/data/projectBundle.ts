@@ -57,20 +57,49 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: 7. Kiểm tra cấu trúc Theos Makefile & biên dịch APK
+      - name: 7. Cấu hình mirror Maven Central của Google (tránh lỗi HTTP 429)
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat << 'EOF' > "$HOME/.gradle/init.d/maven-mirror.gradle"
+          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+          def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2/"
+          def replaceRepo = { repos ->
+            repos.all { repo ->
+              if (repo instanceof MavenArtifactRepository && repo.url != null) {
+                def u = repo.url.toString()
+                if (u.startsWith("https://repo.maven.apache.org/maven2") || u.startsWith("https://repo1.maven.org/maven2")) {
+                  repo.setUrl(mirrorUrl)
+                }
+              }
+            }
+          }
+          settingsEvaluated { settings ->
+            replaceRepo(settings.pluginManagement.repositories)
+            replaceRepo(settings.dependencyResolutionManagement.repositories)
+          }
+          EOF
+
+      - name: 8. Kiểm tra cấu trúc Theos Makefile & biên dịch APK
         working-directory: android
         run: |
           chmod +x ../scripts/verify-theos.sh || true
-          make check-theos
-          make package
+          for attempt in 1 2 3; do
+            echo "==> Lần biên dịch #$attempt"
+            if make package; then
+              exit 0
+            fi
+            echo "Biên dịch thất bại ở lần #$attempt, thử lại sau 10 giây..."
+            sleep 10
+          done
+          exit 1
 
-      - name: 8. Kiểm tra tệp APK đầu ra
+      - name: 9. Kiểm tra tệp APK đầu ra
         run: |
           ls -lh android/app/build/outputs/apk/debug/app-debug.apk
           mkdir -p artifacts
           cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/ThoiTietViet-debug.apk
 
-      - name: 9. Xuất Artifact APK để tải về
+      - name: 10. Xuất Artifact APK để tải về
         uses: actions/upload-artifact@v4
         with:
           name: ThoiTietViet-android-apk
@@ -123,7 +152,10 @@ package: check-theos
 		exit 1; \\
 	fi
 	@echo "==> Biên dịch gói Android debug APK..."
-	gradle --no-daemon assembleDebug
+	gradle --no-daemon --max-workers=2 \\
+		-Dorg.gradle.internal.http.connectionTimeout=60000 \\
+		-Dorg.gradle.internal.http.socketTimeout=60000 \\
+		assembleDebug
 	@mkdir -p $(PACKAGE_DIR)
 	@cp $(APK_SOURCE) $(APK_OUTPUT)
 	@echo "==> Hoàn tất: $(APK_OUTPUT)"
@@ -142,8 +174,13 @@ clean:
     content: `pluginManagement {
     repositories {
         google()
-        mavenCentral()
+        // Mirror Maven Central của Google để tránh giới hạn tần suất HTTP 429 trên GitHub Actions
+        maven {
+            name = "GoogleMavenCentralMirror"
+            url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+        }
         gradlePluginPortal()
+        mavenCentral()
     }
 }
 
@@ -151,6 +188,10 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        maven {
+            name = "GoogleMavenCentralMirror"
+            url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+        }
         mavenCentral()
     }
 }

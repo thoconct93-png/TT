@@ -33,7 +33,10 @@ package: check-theos
 		exit 1; \
 	fi
 	@echo "==> Biên dịch gói Android debug APK..."
-	gradle --no-daemon assembleDebug
+	gradle --no-daemon --max-workers=2 \
+		-Dorg.gradle.internal.http.connectionTimeout=60000 \
+		-Dorg.gradle.internal.http.socketTimeout=60000 \
+		assembleDebug
 	@mkdir -p $(PACKAGE_DIR)
 	@cp $(APK_SOURCE) $(APK_OUTPUT)
 	@echo "==> Hoàn tất: $(APK_OUTPUT)"
