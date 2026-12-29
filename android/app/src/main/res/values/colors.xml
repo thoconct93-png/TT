@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="surface_canvas">#F5F7FA</color>
-    <color name="brand_cerulean">#0369A1</color>
-    <color name="ink_primary">#0F172A</color>
+    <color name="arena_bg">#0B1220</color>
+    <color name="panel_surface">#111B2E</color>
+    <color name="accent_gold">#F59E0B</color>
+    <color name="accent_sky">#38BDF8</color>
+    <color name="text_muted">#94A3B8</color>
     <color name="white">#FFFFFF</color>
-    <color name="white_muted">#E0F2FE</color>
-    <color name="alert_crimson">#DC2626</color>
 </resources>

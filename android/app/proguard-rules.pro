@@ -1,2 +1,2 @@
-# Keep app models
--keep class vn.thoitietviet.app.** { *; }
+# Keep game classes
+-keep class vn.kimcuongviet.game.** { *; }

@@ -1,4 +1,4 @@
-name: Build Android Weather APK (Linux VM + Theos)
+name: Build Android Diamond Game APK (Linux VM + Theos)
 
 on:
   push:
@@ -17,7 +17,7 @@ env:
 
 jobs:
   build-android-theos:
-    name: Linux VM · Theos + Android APK Build
+    name: Linux VM · Theos + KimCuongViet APK
     runs-on: ubuntu-latest
 
     steps:
@@ -95,11 +95,11 @@ jobs:
         run: |
           ls -lh android/app/build/outputs/apk/debug/app-debug.apk
           mkdir -p artifacts
-          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/ThoiTietViet-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/KimCuongViet-debug.apk
 
       - name: 10. Xuất Artifact APK để tải về
         uses: actions/upload-artifact@v4
         with:
-          name: ThoiTietViet-android-apk
-          path: artifacts/ThoiTietViet-debug.apk
+          name: KimCuongViet-android-apk
+          path: artifacts/KimCuongViet-debug.apk
           retention-days: 30

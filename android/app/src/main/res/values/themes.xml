@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ThoiTietViet" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/brand_cerulean</item>
-        <item name="android:statusBarColor">@color/brand_cerulean</item>
+    <style name="Theme.KimCuongViet" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent_gold</item>
+        <item name="android:statusBarColor">@color/arena_bg</item>
+        <item name="android:navigationBarColor">@color/arena_bg</item>
     </style>
 </resources>

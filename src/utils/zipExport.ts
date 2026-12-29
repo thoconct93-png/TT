@@ -6,11 +6,11 @@ export async function downloadAndroidProjectZip(): Promise<void> {
   for (const file of PROJECT_FILES) {
     zip.file(file.path, file.content);
   }
-  const readmeContent = `# Thời Tiết Việt — Android + GitHub Actions (Linux VM + Theos)
+  const readmeContent = `# Kim Cương Việt — Game Android Match-3 + GitHub Actions (Linux VM + Theos)
 
-1. Giải nén thư mục này và đẩy lên kho lưu trữ GitHub.
-2. Mở tab **Actions** trên GitHub để chạy workflow **Build Android Weather APK (Linux VM + Theos)**.
-3. Sau khi hoàn tất, tải tệp **ThoiTietViet-android-apk** ở mục **Artifacts** để nhận \`ThoiTietViet-debug.apk\`.
+1. Đồng bộ toàn bộ kho lưu trữ này lên GitHub (nút GitHub).
+2. Mở tab **Actions** để chạy workflow **Build Android Diamond Game APK (Linux VM + Theos)**.
+3. Tải tệp **KimCuongViet-android-apk** ở mục **Artifacts** để nhận \`KimCuongViet-debug.apk\`.
 `;
   zip.file('android/README.md', readmeContent);
 
@@ -18,7 +18,7 @@ export async function downloadAndroidProjectZip(): Promise<void> {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'thoi-tiet-viet-android-theos.zip';
+  link.download = 'kim-cuong-viet-android-theos.zip';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
